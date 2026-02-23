@@ -1,0 +1,27 @@
+name: Deploy ke Server
+
+on:
+  push:
+    branches:
+      - main  # branch yang trigger deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v2
+
+      - name: SSH ke Server dan Deploy
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          eval "$(ssh-agent -s)"
+          ssh-add <(echo "$SSH_PRIVATE_KEY")
+          ssh -o StrictHostKeyChecking=no user@server-ip "
+            cd /var/www/html/project &&
+            git pull &&
+            npm install &&
+            pm2 restart server
+          "
